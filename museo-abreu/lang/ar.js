@@ -1497,3 +1497,4 @@ Object.assign(I18N.ar, {"fuReadAll": "اقرأ الكتاب كاملًا", "fuOp
 Object.assign(I18N.ar, {"prOpen": "اعرض على الشاشة"});
 Object.assign(I18N.ar, {"fuDetail": "تفصيل"});
 Object.assign(I18N.ar, {"evPhotos": "شاهد الصور", "evHeld": "أُقيمت هذه الفعالية", "evPhotosBy": "تصوير {name}"});
+Object.assign(I18N.ar, {"rsNav": "النتائج", "auResTitle": "نتائج المزاد", "rsLeadLive": "أعلى المزايدات حاليًا. تصبح النتائج نهائية عند الإغلاق، {date}.", "rsLeadFinal": "أُغلق المزاد. هذه هي المزايدات الفائزة.", "rsWinning": "المزايدة الفائزة", "rsWithBids": "أعمال عليها مزايدات", "rsTotalLive": "مجموع أعلى المزايدات", "rsTotalFinal": "مجموع المزايدات الفائزة", "rsTop": "أعلى مزايدة", "rsNoBids": "{n} عملًا بلا مزايدات.", "wnKicker": "أُغلق المزاد", "wnTitle": "فزت بهذا العمل", "wnBody": "مزايدتك البالغة {amount} هي الفائزة.", "wnContact": "راسل المتحف", "wnMine": "أعمال فزت بها", "wnWa": "مرحبًا، فزت بـ {lot}، «{title}»، بمزايدة قدرها {amount}. {name}"});

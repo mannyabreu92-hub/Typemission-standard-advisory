@@ -13,7 +13,7 @@ function pageCollector() {
   const bids = [...best].map(([id, amount]) => ({ lot: byId(id), amount })).reverse();
   const bidRow = ({ lot, amount }) => {
     const s = auSt(lot) || {}, high = s.count ? s.high : null, open = auOpen(lot);
-    const state = high == null ? '' : amount >= high ? `<span class="cl-lead">${t('clLeading')}</span>` : `<span class="cl-out">${t('clOutbid', { amount: auUSD(high) })}</span>`;
+    const state = high == null ? '' : amount >= high ? `<span class="cl-lead">${t(open ? 'clLeading' : 'wnTitle')}</span>` : `<span class="cl-out">${t('clOutbid', { amount: auUSD(high) })}</span>`;
     return `<li><a class="cl-bid" href="#/subasta/${lot.id}">
       <img src="${lot.thumb || lot.img}" alt="" loading="lazy" width="72" height="72">
       <span class="cl-bid-text"><span class="lot-meta">${t('auLot', { n: lotNumber(lot) })}</span>
