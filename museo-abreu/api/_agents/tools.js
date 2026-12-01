@@ -144,6 +144,19 @@ const S = {
       guide_language: { type: 'string', enum: LANGS },
     }, required: ['experience_id'] },
   },
+  search_auction: {
+    description: 'Search the works in the museum\'s online auction (317 works by 100 artists): by words in the title, medium or year, by artist, main colour, size or kind. Returns lot number, artist, title, facts, colours, starting bid and the work\'s link.',
+    input_schema: { type: 'object', properties: {
+      query: { type: 'string', description: 'Words to find in title, medium, size or year (any language of the titles)' },
+      artist: { type: 'string' }, colour: { type: 'string', enum: ['red', 'orange', 'yellow', 'green', 'blue', 'pink', 'brown', 'black', 'white', 'grey'] },
+      size: { type: 'string', enum: ['small', 'medium', 'large'], description: 'small ≤ 24 in, medium 25–40 in, large > 40 in (longest side)' },
+      kind: { type: 'string', enum: ['painting', 'sculpture', 'drawing'] }, limit: { type: 'integer' },
+    } },
+  },
+  get_artist: {
+    description: 'Everything the museum publishes on one auction artist: dates, country, biography, the critique printed in ART GABANGI · Top 100 Artist (word for word, or the museum\'s translation) and their works at auction with links.',
+    input_schema: { type: 'object', properties: { name: { type: 'string', description: 'The artist\'s name, or part of it' } }, required: ['name'] },
+  },
   search_catalogue: {
     description: 'Search the museum catalogue: works, events, experiences, exhibitions, and the artist timeline.',
     input_schema: { type: 'object', properties: {
@@ -181,7 +194,47 @@ const S = {
   },
 };
 
-const IMPL = { check_availability, search_catalogue, upcoming_events, get_checkout_link, create_booking_request, capture_lead };
+
+// The auction and its artists, from the site's own files (auction-config.js, auction-essays.js, auction-colors.js):
+// each artist's facts, biography and the critique ART GABANGI · Top 100 Artist prints (or the museum's translation),
+// and the works with their facts and colours. The assistant answers only from these texts.
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const lotsOf = d => ((d.AUCTION && d.AUCTION.lots) || []).filter(l => !l.example);
+const inches = l => { const r = ((l.spec && l.spec.en) || '').match(/(\d+(?:\.\d+)?)\s*×\s*(\d+(?:\.\d+)?)/); return r ? Math.max(+r[1], +r[2]) : null; };
+function lotOut(d, l, lang) {
+  const all = lotsOf(d), n = all.indexOf(l) + 1, sp = (l.spec && (l.spec[lang] || l.spec.en)) || '';
+  return { lot: n, id: l.id, artist: l.artist || 'Oscar Abreu', title: L(l.title, lang), kind: l.kind, year: l.year || null, medium_size: sp,
+    colours: (d.AU_COLORS && d.AU_COLORS[l.id]) || [], starting_bid_usd: l.startBid, url: `${SITE_URL()}/subasta/${l.id}` };
+}
+function search_auction({ query = '', artist = '', colour = '', size = '', kind = '', limit = 8 }, ctx) {
+  const d = loadSiteData(), lang = ctx.lang || 'en', q = norm(query).split(/\s+/).filter(w => w.length > 2);
+  const sz = l => { const x = inches(l); return x == null ? '' : x <= 24 ? 'small' : x <= 40 ? 'medium' : 'large'; };
+  const hits = lotsOf(d).filter(l => {
+    const hay = norm([l.artist || 'Oscar Abreu', ...Object.values(l.title || {}), ...Object.values(l.spec || {}), l.year].join(' '));
+    return (!artist || norm(l.artist || 'Oscar Abreu').includes(norm(artist))) && (!kind || l.kind === kind) && (!size || sz(l) === size)
+      && (!colour || ((d.AU_COLORS && d.AU_COLORS[l.id]) || []).includes(colour)) && q.every(w => (' ' + hay.replace(/[^a-z0-9]+/g, ' ')).includes(' ' + w));
+  });
+  const A = d.AUCTION || {};
+  return { total: hits.length, closes_at: A.closesAt, increment_usd: A.increment, results: hits.slice(0, Math.min(20, limit || 8)).map(l => lotOut(d, l, lang)),
+    browse_all: `${SITE_URL()}/subasta/obras`, note: 'Starting bids are public; the current highest bid is on each work page.' };
+}
+function get_artist({ name = '' }, ctx) {
+  const d = loadSiteData(), A = d.AUCTION || {}, lang = ctx.lang || 'en';
+  const names = Object.keys(A.artists || {}).concat(['Oscar Abreu']);
+  const want = norm(name), who = names.find(n => norm(n) === want) || names.find(n => norm(n).includes(want)) || names.find(n => want.split(/\s+/).every(w => norm(n).includes(w)));
+  if (!who) return { error: 'No artist by that name in the auction.', artists: names };
+  const a = (A.artists || {})[who] || {}, e = (A.essays || {})[who] || {}, tr = ((A.essaysTr || {})[who] || {})[lang];
+  const text = (tr && tr.text) || e.text || '', works = lotsOf(d).filter(l => (l.artist || 'Oscar Abreu') === who);
+  return { artist: who, born: a.born || null, died: a.died || null, country: a.country || 'do',
+    biography: a.bio ? (a.bio[lang] || a.bio.en || null) : null,
+    critique_headline: (tr && tr.head) || e.head || null, critique_language: tr && tr.text ? lang : (e.lang || 'en'),
+    critique: text ? (text.length > 7000 ? text.slice(0, 7000) + ' […]' : text) : null,
+    critique_source: text ? 'ART GABANGI · Top 100 Artist' + (tr && tr.text ? ' (museum translation)' : '') : null,
+    works: works.map(l => lotOut(d, l, lang)), room_url: `${SITE_URL()}/subasta/artista-${slug(who)}` };
+}
+
+const IMPL = { search_auction, get_artist, check_availability, search_catalogue, upcoming_events, get_checkout_link, create_booking_request, capture_lead };
 
 const toolDefs = names => names.map(name => ({ name, ...S[name] }));
 

@@ -7,6 +7,25 @@ const { readJSON, writeJSON } = require('./_lib');
 const { vapid, useKeys, sendLotAlerts } = require('./push');
 const { AUCTION, lotOpen, lotCloses } = require('../auction-config.js');
 
+// Every phone that asked for the sale's closing reminder or follows a piece: one notification each, in its own words
+// (the sale's message, else the closing message of the first piece it follows). Gone phones are deleted.
+async function sendSaleClosing(when) {
+  const all = async prefix => { const out = []; let cursor; do { const r = await list({ prefix, cursor, limit: 1000 }); out.push(...r.blobs); cursor = r.hasMore ? r.cursor : null; } while (cursor); return out; };
+  const recs = new Map();
+  for (const b of await all('push/sale/')) { const r = await readJSON(b.pathname); if (r && r.sub) recs.set(r.sub.endpoint, { r, path: b.pathname, m: r.msg.closing }); }
+  for (const b of await all('push/lots/')) { const r = await readJSON(b.pathname); if (r && r.sub && !recs.has(r.sub.endpoint) && r.msg.closing && r.msg.closing.title) recs.set(r.sub.endpoint, { r, path: b.pathname, m: r.msg.closing }); }
+  if (!recs.size) return 0;
+  useKeys(await vapid());
+  let sent = 0;
+  for (const { r, path, m } of recs.values()) {
+    if (!m || !m.title) continue;
+    const fill = x => x.replace('{when}', new Date(when).toLocaleString(r.locale, { timeZone: 'America/Santo_Domingo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })).replace('{amount}', '');
+    await webpush.sendNotification(r.sub, JSON.stringify({ title: fill(m.title), body: fill(m.body), url: r.url }), { TTL: 12 * 3600 })
+      .then(() => { sent++; }, e => { if (e.statusCode === 404 || e.statusCode === 410) return del(path).catch(() => {}); console.log('sale alert failed', e.statusCode || e.message); });
+  }
+  return sent;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const secret = process.env.CRON_SECRET;
@@ -17,7 +36,14 @@ module.exports = async (req, res) => {
   const now = new Date(), tomorrow = new Date(now.getTime() + 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' });
 
   // Auction alerts: "bidding is open" once per piece, and "last day" when a piece closes within 24 hours.
-  const lots = { open: 0, closing: 0 };
+  const lots = { open: 0, closing: 0, sale: 0 };
+  // Closing day of the whole sale: one reminder per phone (push/sale/ and every phone following a piece), once.
+  const saleClose = AUCTION.closesAt && Date.parse(AUCTION.closesAt), saleKey = AUCTION.closesAt ? `push/sent/sale-closing-${AUCTION.closesAt.replace(/\D/g, '')}.json` : '';
+  const saleDay = saleClose && saleClose > now.getTime() && saleClose - now.getTime() <= 864e5;
+  if (saleDay && !(await readJSON(saleKey))) {
+    await writeJSON(saleKey, { at: now.toISOString() });
+    lots.sale = await sendSaleClosing(AUCTION.closesAt);
+  }
   for (const lot of AUCTION.lots) {
     if (!lotOpen(lot)) continue;
     const closes = lotCloses(lot), key = closes.replace(/\D/g, '');
@@ -28,7 +54,8 @@ module.exports = async (req, res) => {
       justOpened = true; // its message already gives the closing time: no second alert the same day
     }
     if (Date.parse(closes) - now.getTime() <= 864e5 && !(await readJSON(`push/sent/closing-${lot.id}-${key}.json`))) {
-      if (!justOpened) lots.closing += await sendLotAlerts(lot.id, 'closing', { when: closes });
+      // A piece closing with the whole sale was covered by the single closing-day reminder above.
+      if (!justOpened && !(saleDay && Date.parse(closes) === saleClose)) lots.closing += await sendLotAlerts(lot.id, 'closing', { when: closes });
       await writeJSON(`push/sent/closing-${lot.id}-${key}.json`, { at: now.toISOString() });
     }
   }

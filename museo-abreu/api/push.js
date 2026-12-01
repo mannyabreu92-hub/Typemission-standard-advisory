@@ -31,6 +31,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'GET or POST' });
   const b = req.body || {};
   if (/^lot-(add|remove)$/.test(b.action)) return lotAlerts(b, res);
+  if (/^sale-(add|remove)$/.test(b.action)) return saleAlerts(b, res);
   if (!/^[a-z0-9-]+$/.test(String(b.event)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date))) return res.status(400).json({ error: 'request' });
 
   if (b.action === 'remove') {
@@ -81,6 +82,26 @@ async function lotAlerts(b, res) {
     useKeys(await vapid());
     confirmed = await webpush.sendNotification(rec.sub, JSON.stringify({ title: str(b.now.title, 120), body: str(b.now.body, 300), url: rec.url }), { TTL: 3600 })
       .then(() => true, () => false);
+  }
+  res.status(200).json({ ok: true, confirmed });
+}
+
+// The whole sale (alerts.js): push/sale/<hash>.json, one per phone, with the closing-day message in its language;
+// api/push-cron.js sends it on the morning the auction closes ({when}: the closing time, in the phone's locale).
+async function saleAlerts(b, res) {
+  const sub = b.sub || {}, endpoint = b.action === 'sale-remove' ? b.endpoint : sub.endpoint;
+  if (!validEndpoint(endpoint)) return res.status(400).json({ error: 'request' });
+  const file = `push/sale/${crypto.createHash('sha256').update(endpoint).digest('hex').slice(0, 32)}.json`;
+  if (b.action === 'sale-remove') { await del(file).catch(() => {}); return res.status(200).json({ ok: true }); }
+  if (!sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string') return res.status(400).json({ error: 'request' });
+  const c = (b.msg && b.msg.closing) || {};
+  const rec = { sub: { endpoint, keys: { p256dh: str(sub.keys.p256dh, 200), auth: str(sub.keys.auth, 100) } },
+    locale: LOCALES.includes(b.locale) ? b.locale : 'en-US', url: '/subasta', msg: { closing: { title: str(c.title, 120), body: str(c.body, 300) } }, at: new Date().toISOString() };
+  await put(file, JSON.stringify(rec), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
+  let confirmed = false;
+  if (b.now && b.now.title) {
+    useKeys(await vapid());
+    confirmed = await webpush.sendNotification(rec.sub, JSON.stringify({ title: str(b.now.title, 120), body: str(b.now.body, 300), url: rec.url }), { TTL: 3600 }).then(() => true, () => false);
   }
   res.status(200).json({ ok: true, confirmed });
 }

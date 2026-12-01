@@ -98,7 +98,7 @@
   "functions": {
     "api/agent.js": {
       "maxDuration": 30,
-      "includeFiles": "{sample-*,i18n,data,booking-config,features,auction-config,fundamentos}.js"
+      "includeFiles": "{sample-*,i18n,data,booking-config,features,auction-config,auction-essays,auction-colors,fundamentos}.js"
     },
     "api/page.js": {
       "includeFiles": "{index.html,seo/*.json}"

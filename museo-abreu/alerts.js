@@ -102,3 +102,43 @@ Object.assign(EXTRA_ACTIONS, {
     }
   };
 }
+
+// The whole sale: "Remind me on closing day" on the auction's page sends one notification on the morning the
+// auction closes (api/push-cron.js), to this phone, whatever works it follows. Phones that already follow pieces
+// get that same single reminder instead of one per piece.
+const alSaleOn = () => { try { return localStorage.getItem('ma.saleAlert') === '1'; } catch (e) { return false; } };
+function saleAlertBlock() {
+  if (!AUCTION.closesAt || Date.now() >= Date.parse(AUCTION.closesAt) || (!rmCanPush() && !rmIosTab())) return '';
+  const on = alSaleOn();
+  return `<section class="section sale-alert"><div class="au-index-top"><h2 class="au-index-h">${t('saTitle')}</h2></div>
+    <p class="au-index-lead">${t('saLead', { date: dateTime(AUCTION.closesAt) })}</p>
+    ${on ? `<p class="remind-on">${t('alOn')}</p><button type="button" class="lot-more" data-action="saOff">${t('alOff')}</button>`
+      : `<button type="button" class="au-v-bid" data-action="saOn">${t('saBtn')}</button>`}
+    <p class="status" id="rm-status" role="status" aria-live="polite" hidden></p></section>`;
+}
+Object.assign(EXTRA_ACTIONS, {
+  saOn: async () => {
+    try {
+      const sub = await pushSubscription(); if (!sub) return;
+      const r = await rmPost({ action: 'sale-add', sub: sub.toJSON(), locale: AL_LOCALE[lang] || 'en-US',
+        msg: { closing: { title: t('saPushTitle'), body: t('saPushBody') } }, now: { title: t('alNowTitle'), body: t('saNowBody') } });
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem('ma.saleAlert', '1'); } catch (e) {}
+      if (typeof trackEvent === 'function') trackEvent('Auction closing reminder on', {});
+      route();
+    } catch (e) { rmSay(t('rmErr')); }
+  },
+  saOff: async () => {
+    try { localStorage.removeItem('ma.saleAlert'); } catch (e) {}
+    try { const sub = rmCanPush() && await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub) await rmPost({ action: 'sale-remove', endpoint: sub.endpoint }); } catch (e) {}
+    route(); rmSay(t('alRemoved'));
+  },
+});
+{
+  const auction = pageAuction;
+  pageAuction = id => {
+    const html = auction(id), mark = '<section class="section au-board-wrap">';
+    return !id && html.includes(mark) ? html.replace(mark, saleAlertBlock() + mark) : html;
+  };
+  EXTRA_ROUTES.subasta = pageAuction;
+}

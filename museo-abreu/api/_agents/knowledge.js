@@ -15,13 +15,13 @@ const ROOT = process.env.SITE_ROOT || process.cwd();
 const FILES = [
   'sample-en.js', 'sample-es.js', 'sample-fr.js', 'sample-de.js', 'sample-ru.js',
   'sample-it.js', 'sample-pt.js', 'sample-ja.js', 'sample-fund.js',
-  'i18n.js', 'data.js', 'booking-config.js', 'features.js', 'auction-config.js',
+  'i18n.js', 'data.js', 'booking-config.js', 'features.js', 'auction-config.js', 'auction-essays.js', 'auction-colors.js',
 ];
 
 const PICK = [
   'EXPERIENCES', 'SCHEDULE', 'WORKS', 'EDITIONS', 'EVENTS', 'CLUBS', 'BOOKING', 'VISIT_INFO',
   'AUCTION', 'EXHIBITIONS', 'BIO_SITE', 'TIMELINE', 'CIRCLE_WORKS', 'CIRCLE_EVENINGS', 'LANG_NAMES',
-  'PAINTINGS', 'DRAWINGS', 'SCULPTURES', 'PHOTOS', 'REVIEWS', 'FUND_EDITIONS',
+  'PAINTINGS', 'DRAWINGS', 'SCULPTURES', 'PHOTOS', 'REVIEWS', 'FUND_EDITIONS', 'AU_COLORS',
 ];
 
 function sandbox() {
@@ -106,14 +106,17 @@ function catalogueText() {
   if (clubs) out.push(`CLUBS (currently ON HOLD, take interest only): ${clubs}.`);
 
   const A = d.AUCTION || {};
-  out.push(`AUCTION: online bidding in the app (#/subasta), ends live at the ART GABANGI Auction & Awards Dinner. Increment USD ${A.increment}. ` +
-    `The current lots are examples until the museum publishes the real list, starting bids and dates.`);
+  const real = (A.lots || []).filter(l => !l.example), artists = [...new Set(real.map(l => l.artist || 'Oscar Abreu'))];
+  out.push(`AUCTION (${SITE_URL()}/subasta): online bidding in the app, ${real.length} works by ${artists.length} artists (the artists of the book ART GABANGI · Top 100 Artist, and Oscar Abreu). ` +
+    `Starting bid USD ${(real[0] || {}).startBid} each; every bid must beat the current one by USD ${A.increment}; bidding closes ${A.closesAt} (Punta Cana time), a bid in the last minutes extends that work's close; the highest bid wins and the museum contacts the winner to arrange payment and delivery. ` +
+    `Results: ${SITE_URL()}/subasta/resultados. Sale catalogue: ${SITE_URL()}/subasta/catalogo. Each artist has a room (${SITE_URL()}/subasta/artista-<name>) with the critique from the book. ` +
+    `For any question about an auction artist or work, use the tools get_artist and search_auction and answer only from what they return. Artists: ${artists.join(', ')}.`);
 
   const V = d.VISIT_INFO || {};
   const vis = ['address', 'hours', 'admission', 'accessibility', 'arrival'].map(k => [k, L(V[k])]).filter(x => x[1]);
   out.push('VISITOR INFO: ' + (vis.length ? vis.map(([k, v]) => `${k}: ${v}`).join(' · ') : 'Museo Abreu, Bávaro, Punta Cana, Dominican Republic. Address, hours and walk-in admission are NOT yet published: do not invent them; offer WhatsApp.'));
   out.push(`CONTACT: WhatsApp +1 (809) 840-9588 · info@oscarabreu.com · Instagram @oscarabreu_artist.`);
-  out.push(`SITE PAGES (link as ${SITE_URL()}/#/<route>): artista (Oscar Abreu), psico (Psycho-Expressionism), visita (Visit & VIP Tour), clases, eventos, subasta, tienda (shop), coleccion (Collectors' Circle), biblioteca (library/book sample), fundamentos (second book), membresia (Membership: Friend, Pro, Collectors’ Circle), pro, manifiestos, pinturas, dibujos, escultura, fotos, resenas (reviews), prensa, kit (press kit), exposiciones, gabangi, galeria (Abreu Fine Art), contacto.`);
+  out.push(`SITE PAGES (link as ${SITE_URL()}/<route>, e.g. ${SITE_URL()}/subasta/obras): artista (Oscar Abreu), psico (Psycho-Expressionism), visita (Visit & VIP Tour), clases, eventos, subasta, tienda (shop), coleccion (Collectors' Circle), biblioteca (library/book sample), fundamentos (second book), membresia (Membership: Friend, Pro, Collectors’ Circle), pro, manifiestos, pinturas, dibujos, escultura, fotos, resenas (reviews), prensa, kit (press kit), exposiciones, gabangi, galeria (Abreu Fine Art), contacto.`);
   return out.join('\n\n');
 }
 
