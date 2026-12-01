@@ -109,7 +109,10 @@ function dirUpcoming() {
 // Past events at the museum, newest first, in the timeline's own words; each opens its page where there is one.
 const DIR_PAST = [['2026', '#/gabangi'], ['2025', '#/gabangi/2025'], ['2024', '#/evento/anniversary'], ['2023', ''], ['2021', '#/evento/anniversary']];
 function dirPast() {
-  return DIR_PAST.map(([y, href]) => { const e = TIMELINE.find(x => String(x.y) === y); if (!e) return '';
+  // One-time events already held (newest first), with their photographs where there are any.
+  const once = ANNUAL_EVENTS.filter(ev => ev.on && ev.on < todayPC()).sort((a, b) => b.on.localeCompare(a.on)).map(ev =>
+    `<li><a href="#/evento/${ev.id}"><span class="dir-date"><strong>${Number(ev.on.slice(8))}</strong><small>${fmtDate(ev.on, { month: 'short' })}</small></span><span>${esc(L(ev.name))}${ev.sub ? ` · ${esc(L(ev.sub))}` : ''}${ev.photos ? ` <span class="muted">· ${t('evPhotos')}</span>` : ''}</span><span class="arr" aria-hidden="true">›</span></a></li>`).join('');
+  return once + DIR_PAST.map(([y, href]) => { const e = TIMELINE.find(x => String(x.y) === y); if (!e) return '';
     const inner = `<span class="dir-date"><strong>${y}</strong></span><span>${esc(L(e))}</span>${href ? '<span class="arr" aria-hidden="true">›</span>' : ''}`;
     return `<li>${href ? `<a href="${href}">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('');
 }

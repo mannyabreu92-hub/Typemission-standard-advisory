@@ -1734,3 +1734,4 @@ html[data-theme="dark"] .au-swatch span { box-shadow: inset 0 0 0 1px rgba(236, 
 .fu-art img { display: block; width: 100%; height: auto; aspect-ratio: 1069 / 470; object-fit: cover; background: #0d0c0b; box-shadow: 0 14px 34px rgba(22, 18, 15, .18); }
 .fu-art figcaption { margin-top: .55rem; font: 400 .78rem/1.45 var(--sans); color: var(--ink-3); }
 .fu-art figcaption i { font-family: var(--serif); font-size: 1.05em; color: var(--ink-2); }
+.ev-past { margin: .8rem 0; font: italic 500 1.1rem/1.4 var(--serif); color: var(--gold-ink); }

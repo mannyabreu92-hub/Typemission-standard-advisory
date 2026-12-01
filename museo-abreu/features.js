@@ -449,6 +449,8 @@ const ANNUAL_EVENTS = [
   // where the museum presents Fundamentos del Psico-Expresionismo. Free entry; no tickets or RSVP. Once its day has
   // passed it leaves every list (eventShown).
   { id: 'uasd-psico', on: '2026-11-23', time: '10:00', free: true, book: 'fundamentos',
+    // The photographs of the day, in Freyda Peña's gallery.
+    photos: 'https://freydapena.smugmug.com/Oscar-Abreu-UASD-/n-gMK9kw', photosBy: 'Freyda Peña',
     name: { es: 'Un encuentro sobre el Psico-Expresionismo', en: 'A meeting on Psycho-Expressionism', fr: 'Une rencontre sur le Psycho-Expressionnisme',
       de: 'Eine Begegnung über den Psycho-Expressionismus', it: 'Un incontro sul Psico-Espressionismo', ar: 'لقاء حول التعبيرية النفسية', ru: 'Встреча о психо-экспрессионизме' },
     sub: { es: 'Oscar Abreu · Memoria, psique y creación', en: 'Oscar Abreu · Memory, Psyche and Creation', fr: 'Oscar Abreu · Mémoire, psyché et création',

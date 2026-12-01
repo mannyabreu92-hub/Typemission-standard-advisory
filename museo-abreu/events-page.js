@@ -88,7 +88,10 @@ function pageEvent(id) {
   const when = end ? `${fmtDate(d, { day: 'numeric', month: 'long' })} – ${fmtDate(end, { day: 'numeric', month: 'long', year: 'numeric' })}` : `${fmtDate(d)} · ${rsvpTime(ev.time)}`;
   const program = eventProgram(ev);
   const invite = !ev.price && !ev.tiers && !ev.free;
-  const cta = ev.free ? `<a class="btn primary" href="${ev.map}" target="_blank" rel="noopener">${t('evDirections')}</a>`
+  // A one-time event that has taken place: its photographs instead of directions and a countdown.
+  const past = ev.on && ev.on < todayPC();
+  const cta = past && ev.photos ? `<a class="btn primary" href="${ev.photos}" target="_blank" rel="noopener">${t('evPhotos')} ↗</a>`
+    : ev.free ? `<a class="btn primary" href="${ev.map}" target="_blank" rel="noopener">${t('evDirections')}</a>`
     : ev.tiers
     ? `<button class="btn primary" data-action="evTickets">${t('buyTickets')}</button>`
     : invite && rsvpEvents().some(e => e.id === ev.id) ? `<a class="btn primary" href="#/rsvp/${ev.id}">${t('rsvp')}</a>`
@@ -102,7 +105,7 @@ function pageEvent(id) {
         <div class="chips">${ev.free ? `<span class="chip">${t('evFree')}</span>` : `<span class="chip vip">${t('vipEvent')}</span><span class="chip annual-chip">${t('everyYear')}</span>`}${invite ? `<span class="chip">${t('ciByInvitation')}</span>` : ''}</div>
         <h1 class="ev-title">${eventTitle(ev)}</h1>
         ${inv ? `<p class="ev-sub">Ecce Homo · ${L(inv.sub1)}</p>` : ev.sub ? `<p class="ev-sub">${esc(L(ev.sub))}</p>` : ''}
-        ${countdownHTML(ev)}
+        ${past ? `<p class="ev-past">${t('evHeld')}${ev.photosBy ? ` · ${t('evPhotosBy', { name: esc(ev.photosBy) })}` : ''}</p>` : countdownHTML(ev)}
         <dl class="ev-facts"><div><dt>${t('evWhen')}</dt><dd>${when}</dd></div><div><dt>${t('evWhere')}</dt><dd>${ev.place ? esc(L(ev.place)) : 'Museo Abreu · Bávaro, Punta Cana'}</dd></div>${ev.host ? `<div><dt>${t('evHost')}</dt><dd lang="es">${esc(ev.host)}</dd></div>` : ''}</dl>
         <div class="btn-row">${cta}<button class="btn" data-action="evCal" data-id="${ev.id}">${t('addCal')}</button>
           <button class="btn" data-action="evShare" data-id="${ev.id}">${t('evShare')}</button></div>

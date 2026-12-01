@@ -1496,3 +1496,4 @@ TR.ar = {
 Object.assign(I18N.ar, {"fuReadAll": "اقرأ الكتاب كاملًا", "fuOpenNote": "الكتاب كاملًا، مجانًا للجميع حتى {date}."});
 Object.assign(I18N.ar, {"prOpen": "اعرض على الشاشة"});
 Object.assign(I18N.ar, {"fuDetail": "تفصيل"});
+Object.assign(I18N.ar, {"evPhotos": "شاهد الصور", "evHeld": "أُقيمت هذه الفعالية", "evPhotosBy": "تصوير {name}"});

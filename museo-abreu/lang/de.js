@@ -1483,3 +1483,4 @@ TR.de = {
 Object.assign(I18N.de, {"fuReadAll": "Das ganze Buch lesen", "fuOpenNote": "Das ganze Buch, für alle kostenlos bis {date}."});
 Object.assign(I18N.de, {"prOpen": "Auf dem Bildschirm präsentieren"});
 Object.assign(I18N.de, {"fuDetail": "Detail"});
+Object.assign(I18N.de, {"evPhotos": "Fotos ansehen", "evHeld": "Die Veranstaltung hat stattgefunden", "evPhotosBy": "Fotos von {name}"});
