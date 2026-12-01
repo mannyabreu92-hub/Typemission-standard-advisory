@@ -73,7 +73,7 @@ EXTRA_ACTIONS.fuBuy = el => checkout({ title: fuEd(el.dataset.l).title, sub: 'Os
   price: FUND_PRICE, link: whopLink('fund-' + el.dataset.l), provider: 'Whop' });
 
 function pageFund(l) {
-  const e = fuEd(l), note = e.sample.s0.find(b => b[0] === 'p' && /Ecce Homo/.test(b[1]));   // the paragraph that places it beside Ecce Homo
+  const e = fuEd(l), note = (fuSample(l).s0 || []).find(b => b[0] === 'p' && /Ecce Homo/.test(b[1]));   // the paragraph that places it beside Ecce Homo
   const item = (s, i) => fuCanRead(l, i)
     ? `<li><a href="#/fundamentos/${l}/${i}"><span>${esc(s.title)}</span><span class="muted">${i < FUND_FREE || (fuOpen() && !fuOwns(l)) ? t('free') : ''}</span></a></li>`
     : `<li><span><span>${esc(s.title)}</span><span>🔒</span></span></li>`;
@@ -130,7 +130,7 @@ function pageFundReader(l, nStr) {
   if (!fuCanRead(l, n)) body = `<div class="empty">🔒<p>${t('lockedChapter')}</p><div class="btn-row" style="justify-content:center">${fuBuyButton(l)}<a class="btn" href="#/pro">Pro</a></div></div>`;
   else {
     fx.set('fuLast', { l, n });
-    body = n < FUND_FREE ? fbBlocks(e.sample['s' + n]) : `<div id="fu-text"><p class="muted">${t('srLoading')}</p></div>`;
+    body = n < FUND_FREE ? fbBlocks(fuSample(l)['s' + n] || []) : `<div id="fu-text"><p class="muted">${t('srLoading')}</p></div>`;
     if (n >= FUND_FREE) setTimeout(() => fuLoad(l, n), 0);
   }
   return `<div class="wrap reader">

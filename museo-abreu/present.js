@@ -7,7 +7,7 @@
 let prI = 0;
 const prSentence = (text, pick) => (String(text).match(/[^.!?¿¡]*[¿¡]?[^.!?]*[.!?]+/g) || [text]).map(s => s.trim()).find(pick) || '';
 function prSlides(l) {
-  const e = FUND_EDITIONS[l], s = e.sample, para = (sec, rx) => (s[sec] || []).find(b => b[0] === 'p' && rx.test(b[1]));
+  const e = FUND_EDITIONS[l], s = fuSample(l), para = (sec, rx) => (s[sec] || []).find(b => b[0] === 'p' && rx.test(b[1]));
   const q = (sec, rx) => { const b = para(sec, rx); return b ? prSentence(b[1], x => rx.test(x)) : ''; };
   const ev = typeof ANNUAL_EVENTS !== 'undefined' && ANNUAL_EVENTS.find(x => x.id === 'uasd-psico');
   const url = `${location.host}/fundamentos/${l}`;

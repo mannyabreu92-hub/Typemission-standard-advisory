@@ -26,6 +26,31 @@ async function sendSaleClosing(when) {
   return sent;
 }
 
+// The morning after the auction closes: one email to the museum with every winner (lot, work, winning bid, name,
+// email, phone), sent once. Only when a mail service is set up in Vercel › Settings › Environment Variables:
+// RESEND_API_KEY (resend.com) and AUCTION_REPORT_TO (the museum's address); AUCTION_REPORT_FROM is optional.
+// Without them nothing is sent: the same list is in the dashboard (Winners) with a spreadsheet download.
+async function auctionReport(now) {
+  const key = process.env.RESEND_API_KEY, to = process.env.AUCTION_REPORT_TO;
+  if (!key || !to || !AUCTION.closesAt) return 'not-configured';
+  const lots = AUCTION.lots.filter(l => !l.example), states = await Promise.all(lots.map(l => readJSON(`auction/${l.id}.json`)));
+  if (lots.some((l, i) => lotOpen(l, now.getTime(), states[i] || {}))) return 'still-open';
+  const flag = `auction/report-${AUCTION.closesAt.replace(/\D/g, '')}.json`;
+  if (await readJSON(flag)) return 'already-sent';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const usd = n => 'USD ' + Number(n).toLocaleString('en-US');
+  const wins = lots.map((l, i) => { const b = ((states[i] && states[i].bids) || []).slice(-1)[0]; return b && { n: i + 1, l, b, count: states[i].bids.length }; }).filter(Boolean);
+  const total = wins.reduce((s, w) => s + w.b.amount, 0);
+  const rows = wins.map(w => `<tr><td>${w.n}</td><td>${esc(w.l.artist || 'Oscar Abreu')}<br><i>${esc(w.l.title ? w.l.title.es || w.l.title.en : '')}</i></td><td><b>${usd(w.b.amount)}</b><br>${w.count} ${w.count === 1 ? "puja" : "pujas"}</td><td>${esc(w.b.name)}</td><td><a href="mailto:${esc(w.b.email)}">${esc(w.b.email)}</a><br>${esc(w.b.phone)}</td></tr>`).join('');
+  const html = `<h2>Subasta Museo Abreu · Ganadores</h2><p>${wins.length} obras con pujas · total ${usd(total)}. La lista completa y la hoja de cálculo están en el panel: https://museo-abreu.vercel.app/admin</p>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;font-size:14px"><tr><th>Lote</th><th>Obra</th><th>Puja ganadora</th><th>Nombre</th><th>Contacto</th></tr>${rows}</table>`;
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: process.env.AUCTION_REPORT_FROM || 'Museo Abreu <onboarding@resend.dev>', to: to.split(',').map(s => s.trim()), subject: `Subasta Museo Abreu: ${wins.length} ganadores · ${usd(total)}`, html }) });
+  if (!r.ok) { console.log('auction report failed', r.status); return 'failed'; }
+  await writeJSON(flag, { at: now.toISOString(), winners: wins.length, total });
+  return 'sent';
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const secret = process.env.CRON_SECRET;
@@ -60,6 +85,7 @@ module.exports = async (req, res) => {
     }
   }
 
+  lots.report = await auctionReport(now).catch(e => { console.log('auction report', e.message); return 'failed'; });
   const blobs = []; let cursor;
   do { const r = await list({ prefix: `push/subs/${tomorrow}/`, cursor, limit: 1000 }); blobs.push(...r.blobs); cursor = r.hasMore ? r.cursor : null; } while (cursor);
   if (!blobs.length) return res.status(200).json({ date: tomorrow, sent: 0, failed: 0, lots });

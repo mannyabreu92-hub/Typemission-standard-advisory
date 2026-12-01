@@ -6,6 +6,7 @@ Object.assign(I18N.es, {
   adTitle: 'Panel del museo', adLead: 'Pujas, compras y confirmaciones de asistencia. Solo para el equipo del museo.',
   adPass: 'Contraseña', adEnter: 'Entrar', adWrong: 'Contraseña incorrecta.', adOff: 'El panel aún no está activado: falta ADMIN_PASSWORD en Vercel.',
   adErr: 'No se pudieron cargar los datos. Inténtelo de nuevo.', adRefresh: 'Actualizar', adLogout: 'Salir', adCsv: 'Descargar CSV',
+  adWinners: "Ganadores", adLeaders: "Pujas más altas por obra", adWinLead: "{n} obras con pujas · total {total}", adProvisional: "provisional hasta el cierre", adOpen: "abierta", adWriteWinner: "Escribir al ganador", adWinWa: "Hola {name}, le escribimos del Museo Abreu: su puja de {amount} por el {lot}, «{title}», es la ganadora. Queremos coordinar con usted el pago y la entrega.",
   adBids: 'Pujas', adPurchases: 'Compras en Whop', adRsvps: 'Asistencia', adNone: 'Nada todavía.',
   adHigh: 'Puja más alta', adWhen: 'Fecha', adAmount: 'Importe', adProduct: 'Producto', adEvent: 'Evento', adAtt: 'Asiste',
   adYes: 'Sí', adNo: 'No', adGuests: 'Invitados', adNote: 'Nota', adAttending: '{n} personas confirmadas', adUpdated: 'Actualizado {time}',
@@ -14,6 +15,7 @@ Object.assign(I18N.en, {
   adTitle: 'Museum dashboard', adLead: 'Bids, purchases and RSVPs. For the museum team only.',
   adPass: 'Password', adEnter: 'Sign in', adWrong: 'Wrong password.', adOff: 'The dashboard is not switched on yet: ADMIN_PASSWORD is missing in Vercel.',
   adErr: 'Could not load the data. Please try again.', adRefresh: 'Refresh', adLogout: 'Sign out', adCsv: 'Download CSV',
+  adWinners: "Winners", adLeaders: "Highest bid on each work", adWinLead: "{n} works with bids · total {total}", adProvisional: "provisional until bidding closes", adOpen: "open", adWriteWinner: "Write to the winner", adWinWa: "Hello {name}, this is Museo Abreu: your bid of {amount} on {lot}, “{title}”, is the winning bid. We would like to arrange payment and delivery with you.",
   adBids: 'Bids', adPurchases: 'Whop purchases', adRsvps: 'RSVPs', adNone: 'Nothing yet.',
   adHigh: 'Highest bid', adWhen: 'Date', adAmount: 'Amount', adProduct: 'Product', adEvent: 'Event', adAtt: 'Attending',
   adYes: 'Yes', adNo: 'No', adGuests: 'Guests', adNote: 'Note', adAttending: '{n} people confirmed', adUpdated: 'Updated {time}',
@@ -22,6 +24,7 @@ Object.assign(I18N.fr, {
   adTitle: 'Tableau de bord du musée', adLead: 'Enchères, achats et réponses aux invitations. Réservé à l’équipe du musée.',
   adPass: 'Mot de passe', adEnter: 'Entrer', adWrong: 'Mot de passe incorrect.', adOff: 'Le tableau de bord n’est pas encore activé : ADMIN_PASSWORD manque dans Vercel.',
   adErr: 'Impossible de charger les données. Réessayez.', adRefresh: 'Actualiser', adLogout: 'Se déconnecter', adCsv: 'Télécharger le CSV',
+  adWinners: "Gagnants", adLeaders: "Enchère la plus haute par œuvre", adWinLead: "{n} œuvres avec enchères · total {total}", adProvisional: "provisoire jusqu’à la clôture", adOpen: "ouverte", adWriteWinner: "Écrire au gagnant", adWinWa: "Bonjour {name}, ici le Museo Abreu : votre enchère de {amount} sur le {lot}, « {title} », est l’enchère gagnante. Nous souhaitons convenir avec vous du paiement et de la livraison.",
   adBids: 'Enchères', adPurchases: 'Achats sur Whop', adRsvps: 'Réponses', adNone: 'Rien pour l’instant.',
   adHigh: 'Enchère la plus haute', adWhen: 'Date', adAmount: 'Montant', adProduct: 'Produit', adEvent: 'Événement', adAtt: 'Présent',
   adYes: 'Oui', adNo: 'Non', adGuests: 'Invités', adNote: 'Note', adAttending: '{n} personnes confirmées', adUpdated: 'Mis à jour {time}',
@@ -34,6 +37,15 @@ const adContact = (phone, email) => `${phone ? `<a href="tel:${esc(phone.replace
 const adProductName = key => (key && purchaseInfo(key).item) || key || '—';
 const adEventName = id => { const ev = ANNUAL_EVENTS.find(e => e.id === id); return ev ? eventTitle(ev) : id; };
 
+// The winners: for each lot with bids, its highest bid and that bidder's details (the bids arrive newest first,
+// the newest being the highest). "Provisional" until the lot has closed.
+function adWinners(d) {
+  return d.auction.filter(l => !l.example && l.bids.length).map(l => {
+    const lot = AUCTION.lots.find(x => x.id === l.lot), b = l.bids[0];
+    return { lot, n: lotNumber(lot), amount: b.amount, name: b.name, email: b.email, phone: b.phone, at: b.at, count: l.bids.length, closed: !auOpen(lot) };
+  }).sort((a, b) => a.n - b.n);
+}
+const adWinMsg = w => t('adWinWa', { name: w.name, lot: t('auLot', { n: w.n }), title: lotTitle(w.lot), amount: auUSD(w.amount) });
 async function adLoad() {
   try {
     const r = await fetch('/api/admin', { headers: { Authorization: 'Bearer ' + adPassword() }, cache: 'no-store' });
@@ -91,6 +103,12 @@ function pageAdmin() {
       </div>
       <div class="btn-row"><button class="btn" data-action="adRefresh">${t('adRefresh')}</button><button class="btn" data-action="adLogout">${t('adLogout')}</button></div>
     </section>
+    ${(() => { const ws = adWinners(d), done = ws.length && ws.every(w => w.closed), total = ws.reduce((s, w) => s + w.amount, 0);
+      return `<section class="section"><div class="section-head"><h2>${t(done ? 'adWinners' : 'adLeaders')}</h2>${ws.length ? `<button class="btn small" data-action="adCsv" data-what="winners">${t('adCsv')}</button>` : ''}</div>
+        <p class="muted">${ws.length ? t('adWinLead', { n: ws.length, total: auUSD(total) }) : t('adNone')}${done ? '' : ' · ' + t('adProvisional')}</p>
+        ${ws.length ? adTable([t('auLot', { n: '' }).trim(), t('auArtist'), t('adAmount'), t('name'), t('contact'), ''], ws.map(w => [String(w.n), `${esc(lotArtist(w.lot))}<br><i>${esc(lotTitle(w.lot))}</i>`,
+          `<strong>${auUSD(w.amount)}</strong><br><small class="muted">${w.count === 1 ? t('auBid1') : t('auBidsN', { n: w.count })}${w.closed ? '' : ' · ' + t('adOpen')}</small>`, esc(w.name), adContact(w.phone, w.email),
+          w.phone ? `<a class="btn small" href="https://wa.me/${esc(w.phone.replace(/\D/g, ''))}?text=${encodeURIComponent(adWinMsg(w))}" target="_blank" rel="noopener">${t('adWriteWinner')}</a>` : ''])) : ''}</section>`; })()}
     <section class="section"><div class="section-head"><h2>${t('adBids')}</h2><button class="btn small" data-action="adCsv" data-what="bids">${t('adCsv')}</button></div>${lots}</section>
     <section class="section"><div class="section-head"><h2>${t('adPurchases')}</h2><button class="btn small" data-action="adCsv" data-what="purchases">${t('adCsv')}</button></div>
       ${adTable([t('adWhen'), t('adProduct'), t('email'), t('adAmount'), 'Whop'], d.purchases.map(p => [adStamp(p.at), esc(adProductName(p.product)),
@@ -101,7 +119,8 @@ function pageAdmin() {
 
 function adCsv(what) {
   const d = adData, q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-  const rows = what === 'bids' ? [['lot', 'amount_usd', 'at', 'name', 'email', 'phone'], ...d.auction.flatMap(l => l.bids.map(b => [l.lot, b.amount, b.at, b.name, b.email, b.phone]))]
+  const rows = what === 'winners' ? [['lot_number', 'lot_id', 'artist', 'title', 'winning_bid_usd', 'bids', 'name', 'email', 'phone', 'bid_at', 'closed'], ...adWinners(d).map(w => [w.n, w.lot.id, lotArtist(w.lot), lotTitle(w.lot), w.amount, w.count, w.name, w.email, w.phone, w.at, w.closed ? 'yes' : 'no'])]
+    : what === 'bids' ? [['lot', 'amount_usd', 'at', 'name', 'email', 'phone'], ...d.auction.flatMap(l => l.bids.map(b => [l.lot, b.amount, b.at, b.name, b.email, b.phone]))]
     : what === 'purchases' ? [['at', 'product', 'email', 'amount', 'whop_event'], ...d.purchases.map(p => [p.at, p.product, p.email, p.amount, p.type])]
     : [['event', 'date', 'attending', 'name', 'email', 'phone', 'guests', 'guest_names', 'note', 'at'], ...d.rsvps.map(r => [r.event, r.date, r.att, r.name, r.email, r.phone, r.guests, r.guestNames, r.note, r.at])];
   const a = document.createElement('a');
