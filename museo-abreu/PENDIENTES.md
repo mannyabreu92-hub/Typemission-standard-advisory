@@ -21,5 +21,4 @@ Paste each key straight into Vercel (never in a chat), then redeploy.
 - Optional: upload the Spanish Fundamentos Word file again in Dashboard › Full book (the site already reads the current upload correctly).
 
 ## Ideas not built yet
-- Own share pictures for Shop, Events, Membership and the other main pages.
 - Bidder sign-in (bids and collection follow the person between phone and computer).

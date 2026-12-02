@@ -94,12 +94,18 @@ function routeMeta(r, l, data, paths) {
   if (seg[0] === 'fundamentos') return { ...base('books/fundamentos'), img: 'img/fundamentos-cover-art.jpg' };
   if (seg[0] === 'leer' || seg[0] === 'buscar') return base('books/ecce-homo');
   if (seg[0] === 'mi-coleccion') return { ...base(''), title: RT.collection[k], noindex: true };
-  if (inv[seg[0]]) return base(inv[seg[0]]);
+  if (inv[seg[0]]) return { ...base(inv[seg[0]]), img: PAGE_IMG[inv[seg[0]]] };
   return { ...base(''), noindex: /^(admin|personal|cuenta|gracias)$/.test(seg[0]) };
 }
 
 // The picture shown in a link's preview, where a page has its own.
-const PAGE_IMG = { 'books/fundamentos': 'img/fundamentos-cover-art.jpg', 'events/anniversary': 'img/escaping-being.jpg', 'events/group-exhibition': 'img/resilience.jpg' };
+const PAGE_IMG = {
+  'oscar-abreu': 'img/oscar-abreu.jpg', 'psycho-expressionism': 'img/escaping-being.jpg', events: 'img/resilience.jpg',
+  'events/anniversary': 'img/escaping-being.jpg', 'events/group-exhibition': 'img/resilience.jpg', 'art-gabangi': 'img/gabangi/gg-magazine-2025.jpg',
+  visit: 'img/echoes-of-memory.jpg', membership: 'img/limerence.jpg', 'books/ecce-homo': 'img/time-on-my-face.jpg', 'books/fundamentos': 'img/fundamentos-cover-art.jpg',
+  exhibitions: 'img/passion.jpg', manifestos: 'img/layers/blue.jpg', paintings: 'img/petrichor.jpg', 'collectors-circle': 'img/petrichor.jpg',
+  shop: 'img/time-on-my-face.jpg', press: 'img/photos/1.jpg', contact: 'img/escaping-being.jpg',
+};
 
 module.exports = (req, res) => {
   const { html, paths, data } = load();
@@ -124,6 +130,7 @@ ${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${url(p, x)}">`).j
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(m.desc)}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url(p, l)}`)
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE}/${PAGE_IMG[p] || 'img/og-image.jpg'}`)
+    .replace(PAGE_IMG[p] ? /\s*<meta property="og:image:(width|height)" content="[^"]*">/g : /^\b$/, '')
     .replace('</head>', head + '\n</head>')
     .replace(/<main id="main" tabindex="-1"><\/main>/, `<main id="main" tabindex="-1">${body}</main>`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
