@@ -1762,3 +1762,4 @@ html[data-theme="dark"] .au-swatch span { box-shadow: inset 0 0 0 1px rgba(236, 
 .wn-row .lot-go { justify-self: start; margin-bottom: .6rem; }
 .sale-alert .au-v-bid { border: 0; cursor: pointer; margin-top: .4rem; } .sale-alert .remind-on { margin: .4rem 0 0; }
 .shop-item .lot-go { justify-self: start; margin-top: .4rem; }
+.shop-item .cover img { display: block; width: 100%; height: 100%; object-fit: cover; background: #a9a69b; } .t100-cover { width: 180px; height: auto; float: inline-end; margin: 0 0 1rem 1.2rem; box-shadow: 0 14px 34px rgba(22,18,15,.22); } @media (max-width: 560px) { .t100-cover { float: none; margin: 0 0 1rem; } }

@@ -717,6 +717,7 @@ function pageFineArt() {
 
 function libraryExtras() {
   return `<section class="section top100" id="top100">
+    <img class="t100-cover" src="img/top100-cover.jpg" alt="${esc(t('t100Title'))}" width="1118" height="1469" loading="lazy">
     <p class="eyebrow">${t('t100Eyebrow')}</p><h2>${t('t100Title')}</h2>
     <p style="max-width:62ch;margin-top:.6rem">${t('t100Text')}</p>
     <p class="muted" style="max-width:62ch;margin-top:.6rem">${t('t100Details')}</p>
