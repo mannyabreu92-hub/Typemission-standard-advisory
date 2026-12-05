@@ -154,7 +154,7 @@ const S = {
     } },
   },
   get_artist: {
-    description: 'Everything the museum publishes on one auction artist: dates, country, biography, the critique printed in ART GABANGI · Top 100 Artist (word for word, or the museum\'s translation) and their works at auction with links.',
+    description: 'Also covers the 15 masters of the book\'s Foundations section (not in the auction; use their full name). Everything the museum publishes on one auction artist: dates, country, biography, the critique printed in ART GABANGI · Top 100 Artist (word for word, or the museum\'s translation) and their works at auction with links.',
     input_schema: { type: 'object', properties: { name: { type: 'string', description: 'The artist\'s name, or part of it' } }, required: ['name'] },
   },
   search_catalogue: {
@@ -223,7 +223,15 @@ function get_artist({ name = '' }, ctx) {
   const d = loadSiteData(), A = d.AUCTION || {}, lang = ctx.lang || 'en';
   const names = Object.keys(A.artists || {}).concat(['Oscar Abreu']);
   const want = norm(name), who = names.find(n => norm(n) === want) || names.find(n => norm(n).includes(want)) || names.find(n => want.split(/\s+/).every(w => norm(n).includes(w)));
-  if (!who) return { error: 'No artist by that name in the auction.', artists: names };
+  if (!who) {
+    // The 15 masters of the book's "Foundations" section (masters.js), who have no works in the auction.
+    let M = []; try { M = require('../../masters.js'); } catch (e) {}
+    const full = m => `${m.first} ${m.last}`, m = M.find(x => norm(full(x)) === want) || M.find(x => norm(full(x)).includes(want)) || M.find(x => want.split(/\s+/).every(w => norm(full(x)).includes(w)));
+    if (m) return { artist: full(m), section: 'Foundations, ART GABANGI · Top 100 Artist (page ' + m.page + ')', headline: m.head, line: m.line || null,
+      work_shown: m.cap || null, text: [...m.text, m.end].join('\n\n'), text_language: 'en', text_source: 'ART GABANGI · Top 100 Artist (word for word)',
+      in_auction: false, page_url: `${SITE_URL()}/maestros/${m.id}` };
+    return { error: 'No artist by that name in the auction or in the book\'s Foundations section.', artists: names, foundations: M.map(full) };
+  }
   const a = (A.artists || {})[who] || {}, e = (A.essays || {})[who] || {}, tr = ((A.essaysTr || {})[who] || {})[lang];
   const text = (tr && tr.text) || e.text || '', works = lotsOf(d).filter(l => (l.artist || 'Oscar Abreu') === who);
   return { artist: who, born: a.born || null, died: a.died || null, country: a.country || 'do',
@@ -231,7 +239,7 @@ function get_artist({ name = '' }, ctx) {
     critique_headline: (tr && tr.head) || e.head || null, critique_language: tr && tr.text ? lang : (e.lang || 'en'),
     critique: text ? (text.length > 7000 ? text.slice(0, 7000) + ' […]' : text) : null,
     critique_source: text ? 'ART GABANGI · Top 100 Artist' + (tr && tr.text ? ' (museum translation)' : '') : null,
-    works: works.map(l => lotOut(d, l, lang)), room_url: `${SITE_URL()}/subasta/artista-${slug(who)}` };
+    in_auction: true, works: works.map(l => lotOut(d, l, lang)), room_url: `${SITE_URL()}/subasta/artista-${slug(who)}` };
 }
 
 const IMPL = { search_auction, get_artist, check_availability, search_catalogue, upcoming_events, get_checkout_link, create_booking_request, capture_lead };

@@ -112,6 +112,10 @@ function catalogueText() {
     `Results: ${SITE_URL()}/subasta/resultados. Sale catalogue: ${SITE_URL()}/subasta/catalogo. Each artist has a room (${SITE_URL()}/subasta/artista-<name>) with the critique from the book. ` +
     `For any question about an auction artist or work, use the tools get_artist and search_auction and answer only from what they return. Artists: ${artists.join(', ')}.`);
 
+  try {
+    const M = require(path.join(ROOT, 'masters.js'));
+    out.push(`FOUNDATIONS (${SITE_URL()}/maestros): the section that opens the book ART GABANGI · Top 100 Artist, 15 historical masters of Dominican art with the book's text (not in the auction): ${M.map(m => m.first + ' ' + m.last).join(', ')}. Use get_artist for any of them.`);
+  } catch (e) {}
   const V = d.VISIT_INFO || {};
   const vis = ['address', 'hours', 'admission', 'accessibility', 'arrival'].map(k => [k, L(V[k])]).filter(x => x[1]);
   out.push('VISITOR INFO: ' + (vis.length ? vis.map(([k, v]) => `${k}: ${v}`).join(' · ') : 'Museo Abreu, Bávaro, Punta Cana, Dominican Republic. Address, hours and walk-in admission are NOT yet published: do not invent them; offer WhatsApp.'));
