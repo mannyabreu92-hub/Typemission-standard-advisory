@@ -1761,3 +1761,4 @@ html[data-theme="dark"] .au-swatch span { box-shadow: inset 0 0 0 1px rgba(236, 
 .wn-row .cl-bid { border-bottom: 0; }
 .wn-row .lot-go { justify-self: start; margin-bottom: .6rem; }
 .sale-alert .au-v-bid { border: 0; cursor: pointer; margin-top: .4rem; } .sale-alert .remind-on { margin: .4rem 0 0; }
+.shop-item .lot-go { justify-self: start; margin-top: .4rem; }
