@@ -1763,3 +1763,23 @@ html[data-theme="dark"] .au-swatch span { box-shadow: inset 0 0 0 1px rgba(236, 
 .sale-alert .au-v-bid { border: 0; cursor: pointer; margin-top: .4rem; } .sale-alert .remind-on { margin: .4rem 0 0; }
 .shop-item .lot-go { justify-self: start; margin-top: .4rem; }
 .shop-item .cover img { display: block; width: 100%; height: 100%; object-fit: cover; background: #a9a69b; } .t100-cover { width: 180px; height: auto; float: inline-end; margin: 0 0 1rem 1.2rem; box-shadow: 0 14px 34px rgba(22,18,15,.22); } @media (max-width: 560px) { .t100-cover { float: none; margin: 0 0 1rem; } }
+
+/* Foundations (#/maestros): the book's opening masters, one catalogue page each. */
+.mf-index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); border-top: 1px solid var(--line); }
+.mf-index li { border-bottom: 1px solid var(--line); }
+.mf-index a { display: flex; gap: .8rem; align-items: baseline; padding: .8rem 0; min-height: 44px; color: var(--ink); text-decoration: none; font: 500 1.15rem/1.3 var(--serif); }
+.mf-index a:hover { color: var(--accent, var(--ink-2)); }
+.mf-master { max-width: 46rem; margin: 0 auto; padding: 3.2rem 0 2.6rem; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+.mf-head { text-align: center; }
+.mf-name { margin: 0; font: 400 clamp(1.7rem, 6vw, 2.6rem)/1.1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.mf-first { color: var(--ink-2); font-weight: 400; }
+.mf-last { font-weight: 700; color: var(--ink); }
+.mf-headline { margin: .7rem 0 0; font: 600 .82rem/1.4 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+.mf-line { margin: .35rem 0 0; font: 600 .95rem/1.4 var(--serif); color: var(--ink-2); }
+.mf-fig { margin: 1.8rem 0 0; }
+.mf-fig img { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: transparent; }
+.mf-fig figcaption { margin-top: .5rem; text-align: end; font: 600 .78rem/1.4 var(--serif); color: var(--ink-2); }
+.mf-text { margin-top: 1.6rem; }
+.mf-text p { margin: 0 0 1.1rem; max-width: 65ch; line-height: 1.7; }
+.mf-text .mf-end { font: italic 500 1.25rem/1.45 var(--serif); color: var(--ink); margin-top: 1.4rem; }
+.mf-page { margin: 1.2rem 0 0; font: 600 .68rem/1.4 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }

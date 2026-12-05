@@ -63,6 +63,8 @@ const RT = {
   works: { es: '{n} obras en subasta', en: '{n} works at auction', fr: '{n} œuvres aux enchères' },
   work1: { es: '1 obra en subasta', en: '1 work at auction', fr: '1 œuvre aux enchères' },
   catalogue: { es: 'Catálogo de la subasta · Museo Abreu', en: 'Sale catalogue · Museo Abreu', fr: 'Catalogue de la vente · Museo Abreu' },
+  masters: { es: 'Foundations · Top 100 Artists · Museo Abreu', en: 'Foundations · Top 100 Artists · Museo Abreu', fr: 'Foundations · Top 100 Artists · Museo Abreu' },
+  mastersDesc: { es: 'Los maestros con los que abre el libro Top 100 Artists: ART GABANGI 2026 (ARTFORO Editions), con el texto del libro.', en: 'The masters the book Top 100 Artists: ART GABANGI 2026 (ARTFORO Editions) opens with, in the book’s own words.', fr: 'Les maîtres qui ouvrent le livre Top 100 Artists : ART GABANGI 2026 (ARTFORO Editions), avec le texte du livre.' },
   collection: { es: 'Mi colección · Museo Abreu', en: 'My collection · Museo Abreu', fr: 'Ma collection · Museo Abreu' },
 };
 const fill = SHARE.fill;
@@ -93,6 +95,11 @@ function routeMeta(r, l, data, paths) {
   }
   if (seg[0] === 'fundamentos') return { ...base('books/fundamentos'), img: 'img/fundamentos-cover-art.jpg' };
   if (seg[0] === 'leer' || seg[0] === 'buscar') return base('books/ecce-homo');
+  if (seg[0] === 'maestros') {
+    const MASTERS = require('../masters.js'), m = seg[1] && MASTERS.find(x => x.id === seg[1]);
+    return m ? { title: `${m.first} ${m.last} · ${RT.masters[k]}`, img: m.img, desc: `${m.head} · ${m.line}. ${m.text[0]}` }
+      : { title: RT.masters[k], img: MASTERS[3].img, desc: RT.mastersDesc[k] + ' ' + MASTERS.map(x => `${x.first} ${x.last}`).join(', ') + '.' };
+  }
   if (seg[0] === 'mi-coleccion') return { ...base(''), title: RT.collection[k], noindex: true };
   if (inv[seg[0]]) return { ...base(inv[seg[0]]), img: PAGE_IMG[inv[seg[0]]] };
   return { ...base(''), noindex: /^(admin|personal|cuenta|gracias)$/.test(seg[0]) };

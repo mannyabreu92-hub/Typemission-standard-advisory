@@ -1489,3 +1489,5 @@ Object.assign(I18N.it, {"rsNav": "Risultati", "auResTitle": "Risultati dell’as
 Object.assign(I18N.it, {"saTitle": "Promemoria di chiusura", "saLead": "L’asta chiude il {date}. Te lo ricorderemo su questo telefono la mattina della chiusura.", "saBtn": "Ricordamelo il giorno della chiusura", "saPushTitle": "Ultimo giorno dell’asta", "saPushBody": "Le offerte online chiudono oggi, {when}. Tocca per vedere le opere.", "saNowBody": "Te lo ricorderemo la mattina della chiusura dell’asta."});
 Object.assign(I18N.it, {"shT100Note": "Cento artisti dominicani di diverse generazioni, con riproduzioni delle opere, saggi e documenti. Edizione principale in inglese. Chiedilo al museo; confermiamo prezzo e consegna.", "shT100Artists": "Vedi gli artisti del libro"});
 Object.assign(I18N.it, {"shT100By": "Diretto e curato da Oscar Abreu · Prima edizione, 2026"});
+
+Object.assign(I18N.it, {"mfLead": "La sezione «Foundations» che apre il libro Top 100 Artists: ART GABANGI 2026, con il testo del libro nell’inglese originale.", "mfPage": "Pagina {n}", "mfOpen": "Leggi «Foundations», i maestri con cui si apre il libro"});
