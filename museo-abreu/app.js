@@ -1115,7 +1115,7 @@ window.addEventListener('hashchange', e => {
   window.scrollTo(0, 0);
 });
 if (BOOKING.live) {
-  document.querySelectorAll('.demo-banner, .staff-link').forEach(el => { el.hidden = true; });
+  document.querySelectorAll('.staff-link').forEach(el => { el.hidden = true; });
 }
 // Scripts loaded before this one can adjust functions defined here before the first page shows (wishlist.js).
 (window.APP_HOOKS || []).forEach(f => f());
