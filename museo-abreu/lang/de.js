@@ -1490,3 +1490,4 @@ Object.assign(I18N.de, {"shT100Note": "Hundert dominikanische Künstler verschie
 Object.assign(I18N.de, {"shT100By": "Herausgegeben und kuratiert von Oscar Abreu · Erstausgabe, 2026"});
 
 Object.assign(I18N.de, {"mfLead": "Der Abschnitt „Foundations“, mit dem das Buch Top 100 Artists: ART GABANGI 2026 beginnt, mit dem Text des Buches im englischen Original.", "mfPage": "Seite {n}", "mfOpen": "„Foundations“ lesen: die Meister, mit denen das Buch beginnt"});
+Object.assign(I18N.de, {"moreMasters": "Foundations", "moreMastersText": "Die fünfzehn Meister, mit denen das Buch Top 100 Artists beginnt.", "mfShow": "Auf einem Bildschirm zeigen", "mfShowQr": "„Foundations“ auf dem Handy lesen"});

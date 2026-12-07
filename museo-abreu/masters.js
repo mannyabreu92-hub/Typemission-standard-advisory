@@ -32,7 +32,7 @@ const MASTERS = [
       'The strength of his work resides in its capacity to transform matter into permanence. Every volume is stripped of excess, every gesture reduced to necessity. What remains is not the image of a culture, but the architecture through which that culture can continue to be remembered, reinterpreted, and sustained.'],
     end: 'He does not sculpt figures.\nHe builds memory.' },
   { id: 'suro', first: 'Darío', last: 'Suro', head: 'Rupture as consciousness', line: 'Dominican, b. 1917–1997', page: 15,
-    img: 'img/maestros/suro.jpg', w: 810, h: 602, cap: 'Abstracción c. 1960–1975, Mixta sobre lienzo',
+    img: 'img/maestros/suro.jpg', w: 810, h: 602, cap: 'Abstracción c. 1960–1975, Mixta sobre lienzo', capLang: 'es',
     text: ['Darío Suro displaced painting into a critical and experimental field. His work rejects stability and introduces tension as an essential condition of artistic language, forcing the image beyond comfort and convention.',
       'Within his paintings, representation becomes unstable, opening space for questioning, fragmentation, and conceptual displacement. Painting ceases to affirm certainty and instead becomes an active form of interrogation.'],
     end: 'He does not represent.\nHe interrogates.' },
@@ -99,26 +99,63 @@ if (typeof module !== 'undefined') module.exports = MASTERS;
 
 if (typeof window !== 'undefined') {
   const mfLines = s => s.split('\n').map(esc).join('<br>');
-  function pageMasters() {
-    const one = m => `<article class="mf-master" id="${m.id}" lang="en" dir="ltr">
+  const mfBold = s => mfLines(s).replace(/\*([^*]+)\*/g, '<strong><em>$1</em></strong>');
+  // In Spanish and French the page reads in the museum's translation (masters-tr.js), with the original one tap away.
+  let mfOrig = false;
+  const mfTr = () => !mfOrig && typeof MASTERS_TR !== 'undefined' && MASTERS_TR[lang] ? MASTERS_TR[lang] : null;
+  // One master in the language shown: [headline, line, paragraphs, closing lines], and the language they are in.
+  const mfOf = m => { const tr = mfTr(), x = tr && tr[m.id];
+    return x ? { head: x[0], line: x[1], text: x[2], end: x[3], l: lang, hl: lang } : { head: m.head, line: m.line, text: m.text, end: m.end, l: 'en', hl: m.headLang || 'en' }; };
+  function pageMasters(sub) {
+    if (sub === 'presentacion') return pageMastersShow();
+    const tr = mfTr(), canTr = typeof MASTERS_TR !== 'undefined' && MASTERS_TR[lang];
+    const one = m => { const x = mfOf(m); return `<article class="mf-master" id="${m.id}" lang="${x.l}" dir="ltr">
       <header class="mf-head"><h2 class="mf-name"><span class="mf-first">${esc(m.first)}</span> <span class="mf-last">${esc(m.last)}</span></h2>
-        <p class="mf-headline"${m.headLang ? ` lang="${m.headLang}"` : ''}>${esc(m.head)}</p>${m.line ? `<p class="mf-line">${esc(m.line)}</p>` : ''}</header>
+        <p class="mf-headline" lang="${x.hl}">${esc(x.head)}</p>${x.line ? `<p class="mf-line">${esc(x.line)}</p>` : ''}</header>
       <figure class="mf-fig"><img src="${m.img}" alt="${esc(m.cap || `${m.first} ${m.last}`)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async">
-        ${m.cap ? `<figcaption>${esc(m.cap)}</figcaption>` : ''}</figure>
-      <div class="mf-text">${m.text.map(p => `<p>${mfLines(p)}</p>`).join('')}<p class="mf-end">${mfLines(m.end)}</p></div>
-      <p class="mf-page">Top 100 Artists · ${t('mfPage', { n: m.page })}</p>
-    </article>`;
+        ${m.cap ? `<figcaption lang="${m.capLang || 'en'}">${esc(m.cap)}</figcaption>` : ''}</figure>
+      <div class="mf-text">${x.text.map(p => `<p>${mfLines(p)}</p>`).join('')}<p class="mf-end">${mfLines(x.end)}</p></div>
+      <p class="mf-page" lang="${lang}">Top 100 Artists · ${t('mfPage', { n: m.page })}</p>
+    </article>`; };
     return `<div class="wrap mf-page-wrap">
       <p><a href="#/biblioteca/top100" class="lot-back"><span class="arr" aria-hidden="true">←</span> ${t('t100Title')}</a></p>
       <section class="section shop-head"><p class="eyebrow">ARTFORO Editions · Top 100 Artists</p><h1 class="shop-h1" lang="en">Foundations</h1>
-        <p class="shop-lead">${t('mfLead')}</p></section>
+        <p class="shop-lead">${t('mfLead')}</p>
+        <p class="mf-tools">${canTr ? `<span class="mf-tr-note">${tr ? t('mfTrNote') : ''}</span> <button type="button" class="lot-more" data-action="mfLang">${t(tr ? 'mfOrigBtn' : 'mfTrBtn')}</button>` : ''}
+          <a class="lot-more" href="#/maestros/presentacion">${t('mfShow')}</a></p></section>
       <nav class="section mf-index" aria-label="Foundations"><ol>${MASTERS.map((m, i) => `<li><a href="#/maestros/${m.id}"><span class="au-index-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${esc(m.first)} ${esc(m.last)}</a></li>`).join('')}</ol></nav>
       ${MASTERS.map(one).join('')}
-      <p class="mf-coda" lang="en" dir="ltr">${mfLines(MASTERS_CODA)}</p>
-      <section class="mf-intro" id="seleccion" lang="en" dir="ltr"><h2 class="mf-intro-h">Top 100 Artists<span>ART GABANGI 2026</span></h2>
-        ${T100_INTRO.map(p => `<p>${mfLines(p).replace(/\*([^*]+)\*/g, '<strong><em>$1</em></strong>')}</p>`).join('')}
-        <p class="mf-page">Top 100 Artists · ${t('mfPage', { n: 25 })}</p></section>
+      <p class="mf-coda" lang="${tr ? lang : 'en'}" dir="ltr">${mfLines(tr ? tr.coda : MASTERS_CODA)}</p>
+      <section class="mf-intro" id="seleccion" lang="${tr ? lang : 'en'}" dir="ltr"><h2 class="mf-intro-h" lang="en">Top 100 Artists<span>ART GABANGI 2026</span></h2>
+        ${(tr ? tr.intro : T100_INTRO).map(p => `<p>${mfBold(p)}</p>`).join('')}
+        <p class="mf-page" lang="${lang}">Top 100 Artists · ${t('mfPage', { n: 25 })}</p></section>
       <section class="section"><div class="btn-row">${askLink('waTop100', 't100Ask')}<a class="lot-go" href="#/subasta/artistas">${t('shT100Artists')} <span class="arr" aria-hidden="true">→</span></a></div></section>
+    </div>`;
+  }
+  EXTRA_ACTIONS.mfLang = () => { mfOrig = !mfOrig; const y = scrollY; route(); scrollTo(0, y); };
+
+  // On a screen (#/maestros/presentacion): the book's cover, each master with the work and the closing lines,
+  // the closing words of the section, and a QR code to the page. It moves like the Fundamentos slideshow (present.js).
+  function pageMastersShow() {
+    const url = `${location.host}/maestros`, tr = mfTr();
+    const slides = [
+      `<section class="pr-slide pr-cover"><div class="pr-book"><img src="img/top100-cover.jpg" alt="" width="1118" height="1469"></div><div><p class="pr-kicker">ARTFORO Editions · Top 100 Artists</p><h1 lang="en">Foundations</h1><p class="pr-sub">${t('moreMastersText')}</p></div></section>`,
+      ...MASTERS.map(m => { const x = mfOf(m); return `<section class="pr-slide pr-master"><figure><img src="${m.img}" alt="${esc(m.cap || `${m.first} ${m.last}`)}" width="${m.w}" height="${m.h}"></figure>
+        <div><p class="pr-kicker" lang="${x.hl}">${esc(x.head)}</p><h2>${esc(m.first)} <strong>${esc(m.last)}</strong></h2>${x.line ? `<p class="pr-line">${esc(x.line)}</p>` : ''}
+        <p class="pr-end" lang="${x.l}">${mfLines(x.end)}</p></div></section>`; }),
+      `<section class="pr-slide pr-text"><p class="pr-big" lang="${tr ? lang : 'en'}">${mfLines(tr ? tr.coda : MASTERS_CODA)}</p></section>`,
+      `<section class="pr-slide pr-qr"><div class="pr-qr-code" data-qr="https://${url}" role="img" aria-label="QR · ${esc(url)}"></div><div><p class="pr-kicker">${t('mfShowQr')}</p><p class="pr-big">${esc(url)}</p></div></section>`,
+    ];
+    prI = Math.max(0, Math.min(prI, slides.length - 1));
+    return `<div class="pr" id="pr" role="region" aria-roledescription="carousel" aria-label="Foundations">
+      <div class="pr-stage">${slides.map((x, i) => x.replace('<section class="pr-slide', `<section aria-hidden="${i !== prI}" data-i="${i}" class="pr-slide${i === prI ? ' on' : ''}`)).join('')}</div>
+      <div class="pr-bar">
+        <a class="pr-btn" href="#/maestros" aria-label="${esc(t('vwClose'))}">×</a>
+        <button type="button" class="pr-btn" data-action="prGo" data-d="-1" aria-label="${esc(t('vwPrev'))}">‹</button>
+        <span class="pr-count" aria-live="polite">${prI + 1} / ${slides.length}</span>
+        <button type="button" class="pr-btn" data-action="prGo" data-d="1" aria-label="${esc(t('vwNext'))}">›</button>
+        <button type="button" class="pr-btn pr-full" data-action="prFull" aria-label="${esc(t('vwOpen'))}">⤢</button>
+      </div>
     </div>`;
   }
   EXTRA_ROUTES.maestros = pageMasters;

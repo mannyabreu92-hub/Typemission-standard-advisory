@@ -1789,3 +1789,14 @@ html[data-theme="dark"] .au-swatch span { box-shadow: inset 0 0 0 1px rgba(236, 
 .mf-intro-h { margin: 0 0 1.6rem; text-align: center; font: 500 clamp(2rem, 8vw, 3.2rem)/1.05 var(--serif); text-transform: uppercase; }
 .mf-intro-h span { display: block; margin-top: .3rem; font-size: .62em; }
 .mf-intro p { margin: 0 0 1.1rem; font: 400 1.12rem/1.65 var(--serif); }
+
+.mf-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
+.mf-tr-note { font: italic 400 .95rem/1.4 var(--serif); color: var(--ink-2); }
+.pr-master { grid-template-columns: auto; gap: clamp(1rem, 3vw, 2.4rem); }
+.pr-master figure { margin: 0; }
+.pr-master img { display: block; max-width: min(80vw, 720px); max-height: 46vh; width: auto; height: auto; margin: 0 auto; box-shadow: 0 30px 70px rgba(0, 0, 0, .6); }
+.pr-master h2 { margin-top: .6rem; font: 400 clamp(1.6rem, 4vw, 3.6rem)/1.1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.pr-master h2 strong { font-weight: 700; }
+.pr-end { margin-top: 1.2rem; font: italic 500 clamp(1.3rem, 2.8vw, 2.4rem)/1.3 var(--serif); }
+@media (min-width: 900px) { .pr-master { grid-template-columns: auto minmax(0, 32rem); text-align: start; } .pr-master img { max-height: 72vh; max-width: 48vw; } }
+.pr-book img { display: block; width: 100%; height: auto; box-shadow: 0 30px 70px rgba(0, 0, 0, .6); }

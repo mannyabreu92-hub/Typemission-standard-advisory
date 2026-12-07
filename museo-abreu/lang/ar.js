@@ -1503,3 +1503,4 @@ Object.assign(I18N.ar, {"shT100Note": "مئة فنان دومينيكي من أ�
 Object.assign(I18N.ar, {"shT100By": "إشراف وتنسيق أوسكار أبريو · الطبعة الأولى، 2026"});
 
 Object.assign(I18N.ar, {"mfLead": "قسم «Foundations» الذي يفتتح به كتاب Top 100 Artists: ART GABANGI 2026، بنص الكتاب بلغته الإنجليزية الأصلية.", "mfPage": "صفحة {n}", "mfOpen": "اقرأ «Foundations»: الأساتذة الذين يبدأ بهم الكتاب"});
+Object.assign(I18N.ar, {"moreMasters": "Foundations", "moreMastersText": "الأساتذة الخمسة عشر الذين يفتتح بهم كتاب Top 100 Artists.", "mfShow": "اعرض على شاشة", "mfShowQr": "اقرأ «Foundations» على هاتفك"});

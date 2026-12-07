@@ -1373,3 +1373,4 @@ Object.assign(I18N.ru, {"shT100Note": "Сто доминиканских худ�
 Object.assign(I18N.ru, {"shT100By": "Руководитель проекта и куратор — Оскар Абреу · Первое издание, 2026"});
 
 Object.assign(I18N.ru, {"mfLead": "Раздел «Foundations», которым открывается книга Top 100 Artists: ART GABANGI 2026, с текстом книги на английском языке оригинала.", "mfPage": "Страница {n}", "mfOpen": "Читать «Foundations»: мастера, с которых начинается книга"});
+Object.assign(I18N.ru, {"moreMasters": "Foundations", "moreMastersText": "Пятнадцать мастеров, с которых начинается книга Top 100 Artists.", "mfShow": "Показать на экране", "mfShowQr": "Читайте «Foundations» на телефоне"});
