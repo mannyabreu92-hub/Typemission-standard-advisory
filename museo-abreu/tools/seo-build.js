@@ -37,6 +37,7 @@ const LANGS = ['es', 'en', 'fr', 'de', 'it', 'ar', 'ru'];
   const SITE = 'https://museo-abreu.vercel.app', u = (p, l) => `${SITE}/${p}${l && l !== 'en' ? (p ? '?' : '?') + 'lang=' + l : ''}`;
   const entries = ['', ...Object.keys(PATHS)].flatMap(p => LANGS.map(l => `  <url><loc>${u(p, l)}</loc>\n${LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${u(p, x)}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${u(p)}"/>\n  </url>`));
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`);
+  require('./sitemap-pages.js'); // the auction, its works and the Foundations pages
   console.log('pages', Object.keys(out.pages).length, 'events', out.events.length);
   await b.close();
 })();
