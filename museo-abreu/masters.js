@@ -129,7 +129,8 @@ if (typeof window !== 'undefined') {
       <section class="mf-intro" id="seleccion" lang="${tr ? lang : 'en'}" dir="ltr"><h2 class="mf-intro-h" lang="en">Top 100 Artists<span>ART GABANGI 2026</span></h2>
         ${(tr ? tr.intro : T100_INTRO).map(p => `<p>${mfBold(p)}</p>`).join('')}
         <p class="mf-page" lang="${lang}">Top 100 Artists · ${t('mfPage', { n: 25 })}</p></section>
-      <section class="section"><div class="btn-row">${askLink('waTop100', 't100Ask')}<a class="lot-go" href="#/subasta/artistas">${t('shT100Artists')} <span class="arr" aria-hidden="true">→</span></a></div></section>
+      <section class="section"><div class="btn-row">${askLink('waTop100', 't100Ask')}<a class="lot-go" href="#/subasta/artistas">${t('shT100Artists')} <span class="arr" aria-hidden="true">→</span></a></div>
+        ${abremiHTML('/foundations', 'abMasters')}</section>
     </div>`;
   }
   EXTRA_ACTIONS.mfLang = () => { mfOrig = !mfOrig; const y = scrollY; route(); scrollTo(0, y); };
