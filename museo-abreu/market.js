@@ -83,6 +83,14 @@ Object.assign(I18N.fr, {
 // The printed Ecce Homo (Spanish, French, German, Russian, Italian, Portuguese and Japanese editions, all printed by Amigo del Hogar
 // per their credits pages). Prices pending: until set, orders go to WhatsApp with "Price confirmed by
 // the museum". Whop keys: book-print-es, book-print-fr, book-print-de, book-print-ru, book-print-it, book-print-pt, book-print-ja.
+// Links to the same critiques on Abremi (abremi.app), in the visitor's language where Abremi has it (Spanish,
+// French), else English. Abremi is run by a relative of Oscar Abreu; the note beside each link says so.
+Object.assign(I18N.es, { abLink: 'Lee esta crítica en Abremi, en español, inglés y francés', abMasters: 'Los quince maestros en Abremi', abNote: 'Abremi es una plataforma de arte dirigida por un familiar de Oscar Abreu.' });
+Object.assign(I18N.en, { abLink: 'Read this critique on Abremi, in English, Spanish and French', abMasters: 'The fifteen masters on Abremi', abNote: 'Abremi is an art platform run by a relative of Oscar Abreu.' });
+Object.assign(I18N.fr, { abLink: 'Lire cette critique sur Abremi, en français, anglais et espagnol', abMasters: 'Les quinze maîtres sur Abremi', abNote: 'Abremi est une plateforme d’art dirigée par un proche parent d’Oscar Abreu.' });
+const abremiURL = path => 'https://abremi.app' + (lang === 'es' || lang === 'fr' ? '/' + lang : '') + path;
+const abremiHTML = (path, key) => `<p class="muted au-abremi"><a href="${abremiURL(path)}" target="_blank" rel="noopener">${t(key)} <span class="arr" aria-hidden="true">↗</span></a><br><small>${t('abNote')}</small></p>`;
+
 const PRINT_EDITIONS = [
   { lang: 'es', price: 149.99, key: 'book-print-es', name: { es: 'Edición en español', en: 'Spanish edition', fr: 'Édition espagnole' } },
   { lang: 'fr', price: 149.99, key: 'book-print-fr', name: { es: 'Edición en francés', en: 'French edition', fr: 'Édition française' } },
@@ -716,7 +724,8 @@ function auAboutHTML(name) {
     + (paras.length ? `<section class="section au-about"><h2 class="au-about-h">${t('auCritique')}</h2>
       <div class="au-about-text" lang="${e.lang}">${first.map(P).join('')}
         ${rest.length ? `<details class="au-about-more"><summary>${t('auReadAll')}</summary>${rest.map(P).join('')}</details>` : ''}</div>
-      <p class="muted au-room-src">${t(e.src === 'es' ? (e.tr ? 'auEssayNoteTrEs' : 'auEssayNoteEs') : (e.tr ? 'auEssayNoteTr' : 'auEssayNote'))}</p></section>` : '');
+      <p class="muted au-room-src">${t(e.src === 'es' ? (e.tr ? 'auEssayNoteTrEs' : 'auEssayNoteEs') : (e.tr ? 'auEssayNoteTr' : 'auEssayNote'))}</p>
+      ${AUCTION.heads && AUCTION.heads[name] ? abremiHTML('/featured/' + auSlug(name), 'abLink') : ''}</section>` : '');
 }
 
 // An artist's room: the name large, the line the book prints, their works, and the highest bids among them.
