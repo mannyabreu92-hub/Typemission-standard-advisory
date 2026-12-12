@@ -84,12 +84,12 @@ Object.assign(I18N.fr, {
 // per their credits pages). Prices pending: until set, orders go to WhatsApp with "Price confirmed by
 // the museum". Whop keys: book-print-es, book-print-fr, book-print-de, book-print-ru, book-print-it, book-print-pt, book-print-ja.
 // Links to the same critiques on Abremi (abremi.app), in the visitor's language where Abremi has it (Spanish,
-// French), else English. Abremi is run by a relative of Oscar Abreu; the note beside each link says so.
-Object.assign(I18N.es, { abLink: 'Lee esta crítica en Abremi, en español, inglés y francés', abMasters: 'Los quince maestros en Abremi', abNote: 'Abremi es una plataforma de arte dirigida por un familiar de Oscar Abreu.' });
-Object.assign(I18N.en, { abLink: 'Read this critique on Abremi, in English, Spanish and French', abMasters: 'The fifteen masters on Abremi', abNote: 'Abremi is an art platform run by a relative of Oscar Abreu.' });
-Object.assign(I18N.fr, { abLink: 'Lire cette critique sur Abremi, en français, anglais et espagnol', abMasters: 'Les quinze maîtres sur Abremi', abNote: 'Abremi est une plateforme d’art dirigée par un proche parent d’Oscar Abreu.' });
+// French), else English.
+Object.assign(I18N.es, { abLink: 'Lee esta crítica en Abremi, en español, inglés y francés', abMasters: 'Los quince maestros en Abremi' });
+Object.assign(I18N.en, { abLink: 'Read this critique on Abremi, in English, Spanish and French', abMasters: 'The fifteen masters on Abremi' });
+Object.assign(I18N.fr, { abLink: 'Lire cette critique sur Abremi, en français, anglais et espagnol', abMasters: 'Les quinze maîtres sur Abremi' });
 const abremiURL = path => 'https://abremi.app' + (lang === 'es' || lang === 'fr' ? '/' + lang : '') + path;
-const abremiHTML = (path, key) => `<p class="muted au-abremi"><a href="${abremiURL(path)}" target="_blank" rel="noopener">${t(key)} <span class="arr" aria-hidden="true">↗</span></a><br><small>${t('abNote')}</small></p>`;
+const abremiHTML = (path, key) => `<p class="muted au-abremi"><a href="${abremiURL(path)}" target="_blank" rel="noopener">${t(key)} <span class="arr" aria-hidden="true">↗</span></a></p>`;
 
 const PRINT_EDITIONS = [
   { lang: 'es', price: 149.99, key: 'book-print-es', name: { es: 'Edición en español', en: 'Spanish edition', fr: 'Édition espagnole' } },
